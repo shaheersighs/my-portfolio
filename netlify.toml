@@ -1,0 +1,17 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  base = "portfolio"
+  publish = "."
+  command = "test -s index.html && test -s styles.css && test -s Shaheer_Resume_A.pdf && node --check portfolio.js"
+
+# Preserve résumé links shared from the previous site.
+[[redirects]]
+  from = "/shaheer%27s_resume.pdf"
+  to = "/Shaheer_Resume_A.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/shaheer's_resume.pdf"
+  to = "/Shaheer_Resume_A.pdf"
+  status = 301
