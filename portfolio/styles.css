@@ -241,23 +241,12 @@ html, body { margin: 0; }
 #sh-ideas .work #sh-humanai{padding-inline:var(--text-inset) max(9%,50% - 477.5px)}
 #sh-ideas .work #sh-humanai .concept{max-width:none;grid-template-columns:min(43%,411px) min(52%,497px);gap:0;justify-content:space-between}
 }
-/* Keep the project switch outside the sliding track, aligned to the text inset. */
+/* Share one control beneath the artwork, outside its hover area. */
 #sh-ideas .work .switch-project{
-  justify-self:start;margin-inline-start:calc(var(--text-inset) + var(--optical-shift,0px));
-  display:inline-flex;align-items:center;gap:.75em;min-height:44px;
-  font-size:clamp(15px,1.75cqw,18px);letter-spacing:-.015em;white-space:nowrap
+  justify-self:end;margin-inline-end:calc(var(--text-inset) - var(--optical-shift,0px));
+  font-weight:600
 }
-#sh-ideas .work .switch-project .direction{font-weight:600;padding-block:4px;border-bottom:1px solid var(--gold)}
-#sh-ideas .work .switch-project .destination{color:var(--deep);font-weight:500}
-#sh-ideas .work .switch-project svg{width:2em;height:auto;color:var(--olive)}
-#sh-ideas .work .switch-project.reverse{flex-direction:row-reverse}
-#sh-ideas .work .switch-project.reverse svg{transform:rotate(180deg)}
-#sh-ideas .work .switch-project:is(:hover,:focus-visible) .direction{color:var(--deep);border-color:currentColor}
-@media (prefers-reduced-motion:no-preference){
-  #sh-ideas .work .switch-project svg{transition:transform .25s ease}
-  #sh-ideas .work .switch-project:hover svg{transform:translateX(4px)}
-  #sh-ideas .work .switch-project.reverse:hover svg{transform:translateX(-4px) rotate(180deg)}
-}
+#sh-ideas .work .switch-project:is(:hover,:focus-visible){color:var(--deep);border-color:currentColor}
 
 /* Overlap all three views so a reveal never changes the project height. */
 #sh-ideas .work .stack-toggle svg{width:.9em;height:.9em;color:var(--olive)}
@@ -293,7 +282,7 @@ html, body { margin: 0; }
 @media (max-width: 680px), (max-width: 960px) and (max-height: 500px) and (orientation: landscape){
 #sh-ideas .sh-preview .work{row-gap:20px;padding-block:22px}
 #sh-ideas .work .project-panel{padding:4px 6% 10px;align-content:start}
-#sh-ideas .work .switch-project{justify-self:center;margin-inline:0;gap:.6em;font-size:clamp(14px,4cqw,17px)}
+#sh-ideas .work .switch-project{justify-self:center;margin-inline:0;font-size:15px}
 #sh-ideas .work .project-visual .tech-stack{width:100%}
 #sh-ideas .work .links{gap:12px clamp(12px,3.5cqw,20px)}
 #sh-ideas .work .links .action{gap:4px}
@@ -522,7 +511,6 @@ html, body { margin: 0; }
   #sh-ideas .brain-stats thead th {font-size:calc(12 * var(--type-unit))}
   #sh-ideas .brain-stats tbody td {font-size:var(--small)}
   #sh-ideas .brain-stats tbody :is(th,td) {padding-block:.63em}
-  #sh-ideas .work .switch-project {font-size:calc(19 * var(--type-unit))}
   #sh-ideas .sh-preview .work {padding-block:max(32px,var(--foot-space))}
   #sh-ideas .sh-preview .contact {padding-block:var(--foot-space)}
   #sh-ideas .contact .bio {max-width:none}
@@ -555,7 +543,4 @@ html, body { margin: 0; }
 }
 @container (max-width: 265px) {
   #sh-ideas .work .links .stack-toggle svg {display:none}
-}
-@media (max-width:310px) {
-  #sh-ideas .work .switch-project .destination {display:none}
 }

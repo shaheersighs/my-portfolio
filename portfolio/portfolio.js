@@ -653,22 +653,15 @@ function selectProject(index){
   const previous=selected;
   selected=index;
   projectViews[previous].reset();
-  const reverse=index===panels.length-1;
-  turn.classList.toggle('reverse',reverse);
-  turn.querySelector('.direction').textContent=reverse?'Previous project':'Next project';
-  turn.querySelector('.destination').textContent=panels[adjacentProject()].getAttribute('aria-label');
   if(panels[previous].contains(document.activeElement))turn.focus({preventScroll:true});
   panels.forEach((panel,i)=>panel.inert=i!==index);
-}
-function adjacentProject(){
-  return selected===panels.length-1?selected-1:selected+1;
 }
 function moveProject(index){
   if(!panels[index])return;
   const behavior=options.motion?'smooth':'instant';
   track.scrollTo({left:index*track.clientWidth,behavior});
 }
-turn.addEventListener('click',()=>moveProject(adjacentProject()));
+turn.addEventListener('click',()=>moveProject((selected+1)%panels.length));
 track.addEventListener('scroll',()=>{
   if(track.clientWidth)selectProject(Math.round(track.scrollLeft/track.clientWidth));
 },{passive:true});
