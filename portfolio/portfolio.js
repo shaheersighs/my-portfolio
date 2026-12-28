@@ -1,6 +1,7 @@
 (()=>{
 const root=document.getElementById('sh-ideas'),q=s=>root.querySelector(s),all=s=>Array.from(root.querySelectorAll(s));
-const work=q('#sh-work'),track=q('.project-track'),panels=all('.project-panel'),turn=q('.switch-project');
+const work=q('#sh-work'),track=q('.project-track'),panels=all('.project-panel');
+const previousProject=q('.previous-project'),nextProject=q('.next-project'),projectStatus=q('.project-status');
 let selected=0;
 let lastQuill=-1;
 const quill=q('.feather canvas');
@@ -140,9 +141,9 @@ if(Math.abs(target-mix)<.003)mix=target;
 if(options.motion&&seconds-lastDraw>1/32){network();lastDraw=seconds}
 if(ready&&space.scrollTop<h&&options.motion&&seconds-lastDigits>.115&&mix<1){paintDigits();compose();lastDigits=seconds}
 if(old!==mix)compose();
-if(work.classList.contains('in')&&options.motion&&projectViews[selected].visual.dataset.view==='art'){
-  if(selected===0&&seconds-lastQuill>.1)drawQuill();
-  if(selected===1&&seconds-lastBrain>.115)paintBrain();
+if(work.classList.contains('in')&&options.motion&&projectViews[selected]?.visual.dataset.view==='art'){
+  if(panels[selected].id==='sh-humanai'&&seconds-lastQuill>.1)drawQuill();
+  if(panels[selected].id==='sh-mri'&&seconds-lastBrain>.115)paintBrain();
 }
 for(const draw of landmarks)draw(delta);
 if(journey.classList.contains('in')&&options.motion)moveRouteDot();
@@ -464,11 +465,13 @@ let draftIndex=0;
 // takes priority over incidental mouse movement across the artwork.
 function bindProjectVisual(panel){
   const visual=panel.querySelector('.project-visual');
-  const art=visual.querySelector('button');
-  const demo=visual.querySelector('.pair, .brain-stats');
-  const stack=visual.querySelector('.tech-stack');
+  const art=visual?.querySelector('button');
+  const demo=visual?.querySelector('.pair, .brain-stats');
+  const stack=visual?.querySelector('.tech-stack');
   const toggle=panel.querySelector('.stack-toggle');
   const preview=panel.querySelector('.switch, .see-results');
+  // A project can be navigated even if it has no interactive preview.
+  if(!art||!demo||!stack||!toggle||!preview)return null;
   let pinned='art';
 
   function show(view){
@@ -648,20 +651,25 @@ function paintBrain(){
   c.globalAlpha=1;
 }
 if(brainPhoto.naturalWidth)buildBrain();else brainPhoto.addEventListener('load',buildBrain,{once:true});
+q('.project-controls').hidden=panels.length<2;
 function selectProject(index){
   if(index===selected||!panels[index])return;
   const previous=selected;
   selected=index;
-  projectViews[previous].reset();
-  if(panels[previous].contains(document.activeElement))turn.focus({preventScroll:true});
+  projectViews[previous]?.reset();
+  if(panels[previous].contains(document.activeElement))nextProject.focus({preventScroll:true});
   panels.forEach((panel,i)=>panel.inert=i!==index);
+  projectStatus.textContent=`Project ${index+1} of ${panels.length}, ${panels[index].getAttribute('aria-label')}`;
 }
-function moveProject(index){
-  if(!panels[index])return;
-  const behavior=options.motion?'smooth':'instant';
+function stepProject(direction){
+  if(panels.length<2)return;
+  const index=(selected+direction+panels.length)%panels.length;
+  // Avoid scrolling past unrelated projects when wrapping from one end to the other.
+  const behavior=options.motion&&Math.abs(index-selected)===1?'smooth':'instant';
   track.scrollTo({left:index*track.clientWidth,behavior});
 }
-turn.addEventListener('click',()=>moveProject((selected+1)%panels.length));
+previousProject.addEventListener('click',()=>stepProject(-1));
+nextProject.addEventListener('click',()=>stepProject(1));
 track.addEventListener('scroll',()=>{
   if(track.clientWidth)selectProject(Math.round(track.scrollLeft/track.clientWidth));
 },{passive:true});
@@ -669,8 +677,7 @@ root.addEventListener('keydown',e=>{
   if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||!q('a[href="#sh-work"][aria-current]'))return;
   if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
   e.preventDefault();
-  const index=selected+(e.key==='ArrowRight'?1:-1);
-  moveProject(index);
+  stepProject(e.key==='ArrowRight'?1:-1);
 });
 new ResizeObserver(()=>track.scrollTo({left:track.clientWidth*selected,behavior:'instant'})).observe(track);
 render();new ResizeObserver(resize).observe(space);requestAnimationFrame(frame);
