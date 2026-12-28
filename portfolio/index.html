@@ -25,7 +25,7 @@
   <meta name="twitter:description" content="Explore my journey and projects in data engineering, machine learning and analytics.">
   <meta name="twitter:image" content="https://shaheersighs.netlify.app/shaheer-khan.png">
   <meta name="twitter:image:alt" content="Shaheer Khan, Data Engineer in Sydney, alongside a gold globe made of binary digits.">
-  <link rel="stylesheet" href="styles.css?v=projects-2">
+  <link rel="stylesheet" href="styles.css?v=stacks-3">
   <script src="portfolio.js?v=projects-2" defer></script>
 </head>
 <body>
@@ -168,12 +168,13 @@
 </div>
 </div>
 <div id="humanai-stack" class="tech-stack" role="region" aria-label="Technology stack" aria-hidden="true" inert>
-<span class="tag">Tech stack</span>
-<dl>
-<div><dt>Interface</dt><dd>React 19, JavaScript</dd></div>
-<div><dt>Model</dt><dd>Llama, fine-tuned with LoRA / QLoRA</dd></div>
-<div><dt>Inference</dt><dd>Hugging Face Endpoints</dd></div>
-<div><dt>API</dt><dd>Netlify Functions</dd></div>
+<dl class="tool-list">
+<div><dt>Model</dt><dd>Meta Llama 3 8B Instruct, loaded in 4-bit with bitsandbytes</dd></div>
+<div><dt>Training</dt><dd>LoRA and QLoRA with PEFT, followed by preference tuning</dd></div>
+<div><dt>Evaluation</dt><dd>BERTScore F1 and SBERT cosine similarity</dd></div>
+<div><dt>API</dt><dd>Python, FastAPI and Uvicorn</dd></div>
+<div><dt>Inference</dt><dd>Hugging Face Inference Endpoint on AWS (NVIDIA L4)</dd></div>
+<div><dt>Web app</dt><dd>React 19, JavaScript and Netlify Functions</dd></div>
 </dl>
 </div>
 </div>
@@ -211,8 +212,7 @@
 </table>
 </div>
 <div id="mri-stack" class="tech-stack" role="region" aria-label="Technology stack" aria-hidden="true" inert>
-<span class="tag">Tech stack</span>
-<dl>
+<dl class="tool-list">
 <div><dt>Workspace</dt><dd>Python, Google Colab</dd></div>
 <div><dt>Imaging</dt><dd>OpenCV, NumPy, scikit-image</dd></div>
 <div><dt>Model</dt><dd>TensorFlow, Keras</dd></div>
@@ -235,7 +235,7 @@
 <p>I use Python and SQL to clean and reshape data, R to explore it and Power BI to show what I’ve found.</p>
 <p>I also like finding playful uses for machine learning. For <a href="#sh-work" class="inline-work">Humanai</a>, I fine-tuned a language model to sound a little less like one.</p>
 </div>
-<dl class="kit" id="sh-kit" inert aria-hidden="true">
+<dl class="kit tool-list" id="sh-kit" inert aria-hidden="true">
 <div><dt>Data analysis</dt><dd>Python, SQL, R and Power BI for wrangling and visualising data.</dd></div>
 <div><dt>Engineering</dt><dd>Object-oriented Python, data structures and algorithms.</dd></div>
 <div><dt>Applied AI</dt><dd>Training classifiers and fine-tuning language models.</dd></div>
