@@ -288,7 +288,7 @@ const drawWorld=(()=>{
 })();
 space.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){const box=space.getBoundingClientRect();mouse={x:e.clientX-box.left,y:e.clientY-box.top}}});
 space.addEventListener('pointerleave',()=>mouse=null);
-const sections=all('section'),navlinks=all('nav a');
+const sections=all('section'),navlinks=all('nav a[href^="#"]');
 function updateScroll(){
 updateJourney();
 let active=sections[0];
@@ -302,8 +302,13 @@ q('.progress').style.transform='scaleX('+space.scrollTop/Math.max(1,space.scroll
 }
 space.addEventListener('scroll',updateScroll,{passive:true});
 menu.addEventListener('click',()=>menu.setAttribute('aria-expanded',String(nav.classList.toggle('open'))));
+nav.addEventListener('click',e=>{
+  if(!e.target.closest('a'))return;
+  nav.classList.remove('open');
+  menu.setAttribute('aria-expanded','false');
+});
 for(const link of all('a[href^="#"]'))link.addEventListener('click',e=>{
-e.preventDefault();nav.classList.remove('open');menu.setAttribute('aria-expanded','false');const panel=root.querySelector(link.hash);
+e.preventDefault();const panel=root.querySelector(link.hash);
 if(link.classList.contains('inline-work'))track.scrollTo({left:0,behavior:'instant'});
 glideTo(panel)
 });
@@ -645,8 +650,7 @@ function selectProject(index){
 function moveProject(index){
   if(!panels[index])return;
   const behavior=options.motion?'smooth':'instant';
-  const top=work.offsetTop-bar.offsetHeight;
-  if(Math.abs(space.scrollTop-top)>24)space.scrollTo({top,behavior});
+  // Keep the project underline at the same height when switching slides.
   track.scrollTo({left:index*track.clientWidth,behavior});
 }
 names.forEach((button,i)=>button.addEventListener('click',()=>moveProject(i)));
