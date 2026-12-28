@@ -140,9 +140,9 @@ if(Math.abs(target-mix)<.003)mix=target;
 if(options.motion&&seconds-lastDraw>1/32){network();lastDraw=seconds}
 if(ready&&space.scrollTop<h&&options.motion&&seconds-lastDigits>.115&&mix<1){paintDigits();compose();lastDigits=seconds}
 if(old!==mix)compose();
-if(work.classList.contains('in')&&options.motion){
+if(work.classList.contains('in')&&options.motion&&projectViews[selected].visual.dataset.view==='art'){
   if(selected===0&&seconds-lastQuill>.1)drawQuill();
-  if(selected===1&&seconds-lastBrain>.115&&!resultsVisible)paintBrain();
+  if(selected===1&&seconds-lastBrain>.115)paintBrain();
 }
 for(const draw of landmarks)draw(delta);
 if(journey.classList.contains('in')&&options.motion)moveRouteDot();
@@ -457,42 +457,74 @@ const drafts=[
   ['“The model performed well on weekdays. The model performed poorly on weekends.”','“The model did well during the week but struggled on weekends.”'],
   ['“Due to the fact that it was raining, we made the decision to stay indoors.”','“It was raining, so we stayed in.”']
 ];
-const exhibit=q('.exhibit'),reveal=q('.switch'),artwork=q('.feather'),pair=q('.pair'),another=q('.another');
+const another=q('.another');
 let draftIndex=0;
-function displaySample(show){
-  exhibit.classList.toggle('reveal',show);
-  pair.inert=!show;
-  pair.setAttribute('aria-hidden',String(!show));
-  artwork.setAttribute('aria-expanded',String(show));
-  artwork.inert=show;
-  reveal.setAttribute('aria-expanded',String(show));
+
+// Artwork, demo and stack share a single footprint. An explicit selection
+// takes priority over incidental mouse movement across the artwork.
+function bindProjectVisual(panel){
+  const visual=panel.querySelector('.project-visual');
+  const art=visual.querySelector('button');
+  const demo=visual.querySelector('.pair, .brain-stats');
+  const stack=visual.querySelector('.tech-stack');
+  const toggle=panel.querySelector('.stack-toggle');
+  const preview=panel.querySelector('.switch, .see-results');
+  let pinned='art';
+
+  function show(view){
+    const showingDemo=view==='demo',showingStack=view==='stack';
+    if(demo.contains(document.activeElement)&&!showingDemo)preview.focus({preventScroll:true});
+    visual.dataset.view=view;
+    for(const [region,visible] of [[demo,showingDemo],[stack,showingStack]]){
+      region.inert=!visible;
+      region.setAttribute('aria-hidden',String(!visible));
+    }
+    art.inert=view!=='art';
+    art.setAttribute('aria-expanded',String(showingDemo));
+    preview.setAttribute('aria-expanded',String(showingDemo));
+    toggle.setAttribute('aria-expanded',String(showingStack));
+    toggle.querySelector('span').textContent=pinned==='stack'?'Hide Stack':'View Stack';
+  }
+  function select(view){
+    pinned=view;
+    show(view);
+  }
+  function reset(){
+    if(pinned!=='art'||visual.dataset.view!=='art')select('art');
+  }
+  visual.addEventListener('pointerenter',e=>{
+    if(e.pointerType==='mouse'&&pinned==='art'&&!panel.inert)show('demo');
+  });
+  visual.addEventListener('pointerleave',e=>{
+    if(e.pointerType==='mouse'&&pinned!=='stack')reset();
+  });
+  toggle.addEventListener('pointerenter',e=>{
+    if(e.pointerType==='mouse'&&!panel.inert)show('stack');
+  });
+  toggle.addEventListener('pointerleave',e=>{
+    if(e.pointerType==='mouse')show(pinned);
+  });
+  toggle.addEventListener('click',()=>select(pinned==='stack'?'art':'stack'));
+  preview.addEventListener('click',()=>select(pinned==='demo'?'art':'demo'));
+  art.addEventListener('click',()=>{
+    select('demo');
+    if(demo.contains(another))another.focus({preventScroll:true});
+    else preview.focus({preventScroll:true});
+  });
+  visual.addEventListener('click',e=>{
+    if(!e.target.closest('button, .tech-stack'))reset();
+  });
+  panel.addEventListener('keydown',e=>{if(e.key==='Escape')reset()});
+  panel.addEventListener('focusout',e=>{
+    if(e.relatedTarget&&!panel.contains(e.relatedTarget))reset();
+  });
+  root.addEventListener('pointerdown',e=>{
+    if(!visual.contains(e.target)&&!toggle.contains(e.target)&&!preview.contains(e.target))reset();
+  });
+  show('art');
+  return {reset,visual};
 }
-function closeSample(){
-  if(pair.inert)return;
-  if(pair.contains(document.activeElement))reveal.focus({preventScroll:true});
-  displaySample(false);
-}
-exhibit.addEventListener('pointerenter',e=>{
-  if(e.pointerType==='mouse')displaySample(true);
-});
-for(const region of [exhibit,q('.spot')])region.addEventListener('pointerleave',e=>{
-  if(e.pointerType==='mouse')closeSample();
-});
-artwork.addEventListener('click',e=>{
-  displaySample(true);
-  if(e.detail===0)another.focus({preventScroll:true});
-});
-reveal.addEventListener('click',()=>{
-  if(pair.inert)displaySample(true);
-  else closeSample();
-});
-root.addEventListener('pointerdown',e=>{
-  if(!exhibit.contains(e.target)&&!reveal.contains(e.target))closeSample();
-});
-work.addEventListener('keydown',e=>{if(e.key==='Escape')closeSample()});
-work.addEventListener('focusout',e=>{
-  if(e.relatedTarget&&!work.contains(e.relatedTarget))closeSample();
-});
+const projectViews=panels.map(bindProjectVisual);
 function updateExample(){
   const draft=drafts[draftIndex];
   original.textContent=draft[0];revised.textContent=draft[1];
@@ -549,25 +581,9 @@ function drawQuill(){
   c.globalAlpha=1;
 }
 if(featherSource.naturalWidth)buildQuill();else featherSource.addEventListener('load',buildQuill,{once:true});
-const mri=q('#sh-mri'),stage=q('.brain-stage'),brain=q('.brain-art'),stats=q('#mri-results'),see=q('.see-results');
-const brainCtx=brain.querySelector('canvas').getContext('2d');
-let resultsVisible=false,lastBrain=-1;
-function showResults(on){
-  resultsVisible=on;
-  stage.classList.toggle('show-results',on);
-  stats.setAttribute('aria-hidden',String(!on));
-  for(const control of [brain,see])control.setAttribute('aria-expanded',String(on));
-  brain.setAttribute('aria-label',on?'Hide test results':'Side view of a brain in binary digits. Show test results');
-  if(!on)paintBrain();
-}
-stage.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showResults(true)});
-for(const el of [stage,q('.mri-spot')])el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')showResults(false)});
-see.addEventListener('click',()=>showResults(!resultsVisible));
-brain.addEventListener('click',e=>{if(e.pointerType!=='mouse'||!e.detail)showResults(!resultsVisible)});
-root.addEventListener('pointerdown',e=>{if(resultsVisible&&!stage.contains(e.target)&&!see.contains(e.target))showResults(false)});
-mri.addEventListener('keydown',e=>{if(e.key==='Escape')showResults(false)});
-mri.addEventListener('focusout',e=>{if(e.relatedTarget&&!mri.contains(e.relatedTarget))showResults(false)});
-const brainPhoto=brain.querySelector('img'),field=document.createElement('canvas'),grain=[];
+const brainCtx=q('.brain-art canvas').getContext('2d');
+let lastBrain=-1;
+const brainPhoto=q('.brain-art img'),field=document.createElement('canvas'),grain=[];
 field.width=528;field.height=400;
 function buildBrain(){
   const sampler=field.getContext('2d',{willReadFrequently:true});
@@ -637,8 +653,7 @@ function selectProject(index){
   const previous=selected;
   selected=index;
   if(panels[previous].contains(document.activeElement))names[index].focus({preventScroll:true});
-  closeSample();
-  if(resultsVisible)showResults(false);
+  projectViews[previous].reset();
   panels.forEach((panel,i)=>{
     panel.inert=i!==index;
     if(i===index)names[i].setAttribute('aria-current','true');
