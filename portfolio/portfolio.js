@@ -1,6 +1,6 @@
 (()=>{
 const root=document.getElementById('sh-ideas'),q=s=>root.querySelector(s),all=s=>Array.from(root.querySelectorAll(s));
-const work=q('#sh-work'),track=q('.project-track'),panels=all('.project-panel'),names=all('.project-name'),turn=q('.switch-project');
+const work=q('#sh-work'),track=q('.project-track'),panels=all('.project-panel'),turn=q('.switch-project');
 let selected=0;
 let lastQuill=-1;
 const quill=q('.feather canvas');
@@ -652,24 +652,23 @@ function selectProject(index){
   if(index===selected||!panels[index])return;
   const previous=selected;
   selected=index;
-  if(panels[previous].contains(document.activeElement))names[index].focus({preventScroll:true});
   projectViews[previous].reset();
-  panels.forEach((panel,i)=>{
-    panel.inert=i!==index;
-    if(i===index)names[i].setAttribute('aria-current','true');
-    else names[i].removeAttribute('aria-current');
-  });
-  turn.classList.toggle('reverse',index===1);
-  turn.setAttribute('aria-label',index===1?'Previous project, Humanai':'Next project, Brain MRI Classifier');
+  const reverse=index===panels.length-1;
+  turn.classList.toggle('reverse',reverse);
+  turn.querySelector('.direction').textContent=reverse?'Previous project':'Next project';
+  turn.querySelector('.destination').textContent=panels[adjacentProject()].getAttribute('aria-label');
+  if(panels[previous].contains(document.activeElement))turn.focus({preventScroll:true});
+  panels.forEach((panel,i)=>panel.inert=i!==index);
+}
+function adjacentProject(){
+  return selected===panels.length-1?selected-1:selected+1;
 }
 function moveProject(index){
   if(!panels[index])return;
   const behavior=options.motion?'smooth':'instant';
-  // Keep the project underline at the same height when switching slides.
   track.scrollTo({left:index*track.clientWidth,behavior});
 }
-names.forEach((button,i)=>button.addEventListener('click',()=>moveProject(i)));
-turn.addEventListener('click',()=>moveProject(1-selected));
+turn.addEventListener('click',()=>moveProject(adjacentProject()));
 track.addEventListener('scroll',()=>{
   if(track.clientWidth)selectProject(Math.round(track.scrollLeft/track.clientWidth));
 },{passive:true});
@@ -678,7 +677,6 @@ root.addEventListener('keydown',e=>{
   if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
   e.preventDefault();
   const index=selected+(e.key==='ArrowRight'?1:-1);
-  if(names.includes(document.activeElement)&&names[index])names[index].focus({preventScroll:true});
   moveProject(index);
 });
 new ResizeObserver(()=>track.scrollTo({left:track.clientWidth*selected,behavior:'instant'})).observe(track);
